@@ -6,9 +6,9 @@ import {
     updateProduct,
     deleteProduct, 
     getInventoryAlerts 
-} from '../controllers/product.control.js';
+} from '../controllers/Product.contorller.js';
 
-
+const router = Router();
 
 // Endpoint: GET /api/products
 router.route('/').get(getProducts);

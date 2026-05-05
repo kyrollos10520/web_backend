@@ -83,4 +83,4 @@ const productSchema = mongoose.Schema(
 );
 
 productSchema.index({ name: 'text', description: 'text' });
-module.exports = mongoose.model('Product', productSchema);
+export const Product = mongoose.model('Product', productSchema);
