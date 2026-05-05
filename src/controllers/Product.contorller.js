@@ -1,0 +1,119 @@
+import {Product} from "../models/Product.model.js"
+
+
+
+// View product list & Search/Filter by Category
+const getProducts = async (req, res) => {
+    try {
+        const { search, category, sort } = req.query;
+        let query = { isActive: true };
+
+        
+        if (search) {
+            query.name = { $regex: search, $options: 'i' };
+        }
+
+        
+        if (category) {
+            query.category = category;
+        }
+
+        let products = Product.find(query);
+
+        
+        if (sort) {
+            const sortBy = sort.split(',').join(' ');
+            products = products.sort(sortBy);
+        }
+
+        const result = await products;
+        res.status(200).json({ count: result.length, data: result });
+    } catch (error) {
+        res.status(500).json({ message: error.message });
+    }
+};
+
+
+const createProduct = async (req, res) => {
+    try {
+        const { price, taxRate } = req.body;
+        const estimatedTax = price * (taxRate || 0.1); 
+
+        const product = await Product.create({
+            ...req.body,
+            estimatedTax
+        });
+
+        res.status(201).json(product);
+    } catch (error) {
+        res.status(400).json({ message: "Data validation failed", error: error.message });
+    }
+};
+
+
+// Update product information & Inventory Optimization
+const updateProduct = async (req, res) => {
+    try {
+        const product = await Product.findByIdAndUpdate(req.params.id, req.body, {
+            new: true,
+            runValidators: true
+        });
+
+        if (!product) 
+            return res.status(404).json({ message: "Product not found" });
+
+        
+        if (product.inventory.stockQuantity <= product.inventory.lowStockThreshold) {
+            console.log(`ALERT: Product ${product.name} is low on stock!`);
+            // Here you would trigger the "System Notification"
+        }
+
+        res.status(200).json(product);
+    } catch (error) {
+        res.status(400).json({ message: error.message });
+    }
+};
+
+
+const deleteProduct = async (req, res) => {
+    try {
+    
+        const product = await Product.findByIdAndUpdate(
+            req.params.id, 
+            { isActive: false }, 
+            { new: true }
+        );
+
+        if (!product) {
+            return res.status(404).json({ message: "Product not found" });
+        }
+
+        res.status(200).json({ 
+            message: "Product successfully archived", 
+            data: product 
+        });
+    } catch (error) {
+        res.status(500).json({ message: error.message });
+    }
+};
+
+
+const getInventoryAlerts = async (req, res) => {
+    try {
+        const lowStockProducts = await Product.find({
+            $expr: { $lte: ["$inventory.stockQuantity", "$inventory.lowStockThreshold"] }
+        });
+        res.status(200).json(lowStockProducts);
+    } catch (error) {
+        res.status(500).json({ message: error.message });
+    }
+};
+
+
+export {
+    getProducts,
+    createProduct,
+    updateProduct,
+    deleteProduct,
+    getInventoryAlerts
+};

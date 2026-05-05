@@ -1,4 +1,10 @@
 import express from "express";
+import productRouter from "./routes/Product.route";
 
 const app = express();
+app.use(express.json());
+
+app.use('/api/products', productRouter);
+// example route: http://localhost:3000/api/products/
+
 export default app;
