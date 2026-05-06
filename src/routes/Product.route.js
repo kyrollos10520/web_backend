@@ -9,7 +9,8 @@ import {
     getAllProducts,
     getProductById,
     searchProducts,
-    filterProducts
+    filterProducts,
+    addReview
 } from '../controllers/Product.controller.js';
 
 const router = Router();
@@ -37,4 +38,5 @@ router.get("/", getAllProducts);
 router.get("/search", searchProducts);
 router.get("/filter", filterProducts);
 router.get("/:id", getProductById);
+router.post("/:id/review", addReview);
 export default router;
