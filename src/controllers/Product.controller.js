@@ -143,6 +143,40 @@ const filterProducts = async (req, res) => {
   res.json(products);
 };
 
+
+
+const addReview = async (req, res) => {
+  const { rating, comment, userId } = req.body;
+  // check purchase
+  const orders = await Order.find({
+    user: userId,
+    "items.product": req.params.id
+  });
+
+  if (orders.length === 0) {
+    return res.json({ msg: "You must buy product first" });
+  }
+
+  const product = await Product.findById(req.params.id);
+
+  const review = {
+    user: userId,
+    rating,
+    comment
+  };
+
+  product.reviews.push(review);
+
+  // update rating
+  product.ratings.count = product.reviews.length;
+  product.ratings.average =
+    product.reviews.reduce((sum, r) => sum + r.rating, 0) /
+    product.reviews.length;
+
+  await product.save();
+
+  res.json(product);
+};
 export {
     getProducts,
     createProduct,
@@ -152,5 +186,6 @@ export {
     getAllProducts,
     getProductById,
     searchProducts,
-    filterProducts
+    filterProducts,
+    addReview
 };
