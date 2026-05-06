@@ -9,7 +9,8 @@ import {
     getAllProducts,
     getProductById,
     searchProducts,
-    filterProducts
+    filterProducts,
+    addReview
 } from '../controllers/Product.controller.js';
 
 const router = Router();
@@ -45,4 +46,8 @@ router.get("/filter", filterProducts);
 
 // Endpoint: GET /api/products/:id
 router.get("/:id", getProductById);
+
+// Endpoint: POST /api/products/:id/review
+router.post("/:id/review", addReview);
+
 export default router;
