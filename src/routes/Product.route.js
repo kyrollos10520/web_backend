@@ -10,7 +10,7 @@ import {
     getProductById,
     searchProducts,
     filterProducts
-} from '../controllers/Product.contorller.js';
+} from '../controllers/Product.controller.js';
 
 const router = Router();
 
