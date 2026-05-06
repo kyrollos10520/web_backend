@@ -8,4 +8,5 @@ app.use(express.json());
 app.use('/api/products', productRouter);
 app.use("/api/auth", authRoutes);
 app.use('/api/brands', BrandRouter);
+
 export default app;  
