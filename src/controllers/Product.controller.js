@@ -108,6 +108,8 @@ const getInventoryAlerts = async (req, res) => {
         res.status(500).json({ message: error.message });
     }
 };
+
+
 const getAllProducts = async (req, res) => {
   const products = await Product.find({ isActive: true });
   res.json(products);
