@@ -1,11 +1,15 @@
 import {Router} from "express";
 
 import { 
-    getProducts, 
-    createProduct, 
+   getProducts,
+    createProduct,
     updateProduct,
-    deleteProduct, 
-    getInventoryAlerts 
+    deleteProduct,
+    getInventoryAlerts,
+    getAllProducts,
+    getProductById,
+    searchProducts,
+    filterProducts
 } from '../controllers/Product.contorller.js';
 
 const router = Router();
@@ -29,4 +33,8 @@ router.route('/:id').delete(deleteProduct);
 // Endpoint: GET /api/products/inventory/alerts
 router.route('/inventory/alerts').get(getInventoryAlerts);
 
+router.get("/", getAllProducts);
+router.get("/search", searchProducts);
+router.get("/filter", filterProducts);
+router.get("/:id", getProductById);
 export default router;

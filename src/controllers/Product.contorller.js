@@ -108,12 +108,47 @@ const getInventoryAlerts = async (req, res) => {
         res.status(500).json({ message: error.message });
     }
 };
+const getAllProducts = async (req, res) => {
+  const products = await Product.find({ isActive: true });
+  res.json(products);
+};
 
+
+const getProductById = async (req, res) => {
+  const product = await Product.findById(req.params.id)
+    .populate("reviews.user", "name");
+
+  res.json(product);
+};
+
+
+const searchProducts = async (req, res) => {
+  const { name } = req.query;
+
+  const products = await Product.find({
+    name: { $regex: name, $options: "i" }
+  });
+
+  res.json(products);
+};
+
+
+const filterProducts = async (req, res) => {
+  const { category } = req.query;
+
+  const products = await Product.find({ category });
+
+  res.json(products);
+};
 
 export {
     getProducts,
     createProduct,
     updateProduct,
     deleteProduct,
-    getInventoryAlerts
+    getInventoryAlerts,
+    getAllProducts,
+    getProductById,
+    searchProducts,
+    filterProducts
 };
