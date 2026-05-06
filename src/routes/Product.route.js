@@ -1,7 +1,7 @@
 import {Router} from "express";
 
 import { 
-   getProducts,
+    getProducts,
     createProduct,
     updateProduct,
     deleteProduct,
@@ -14,8 +14,8 @@ import {
 
 const router = Router();
 
-// Endpoint: GET /api/products
-router.route('/').get(getProducts);
+// Endpoint: GET /api/products/sort
+router.route('/sort').get(getProducts);
 
 
 // Endpoint: POST /api/products
@@ -33,8 +33,16 @@ router.route('/:id').delete(deleteProduct);
 // Endpoint: GET /api/products/inventory/alerts
 router.route('/inventory/alerts').get(getInventoryAlerts);
 
+// Endpoint: GET /api/products/
 router.get("/", getAllProducts);
+
+// Endpoint: GET /api/products/search
 router.get("/search", searchProducts);
+
+// Endpoint: GET /api/products/filter
 router.get("/filter", filterProducts);
+
+
+// Endpoint: GET /api/products/:id
 router.get("/:id", getProductById);
 export default router;
