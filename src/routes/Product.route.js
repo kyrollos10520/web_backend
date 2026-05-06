@@ -6,7 +6,7 @@ import {
     updateProduct,
     deleteProduct, 
     getInventoryAlerts 
-} from '../controllers/Product.contorller.js';
+} from '../controllers/Product.controller.js';
 
 const router = Router();
 
