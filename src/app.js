@@ -3,6 +3,8 @@ import productRouter from "./routes/Product.route.js";
 import authRoutes from "./routes/auth.routes.js";
 import BrandRouter from "./routes/Brand.route.js";
 import userRouter from "./routes/user.route.js";
+import cartRouter from "./routes/Cart.route.js";
+
 
 const app = express();
 
@@ -12,5 +14,7 @@ app.use('/api/products', productRouter);
 app.use("/api/auth", authRoutes);
 app.use('/api/brands', BrandRouter);
 app.use('/api/users', userRouter);
+app.use('/api/carts' , cartRouter)
+
 
 export default app;  
