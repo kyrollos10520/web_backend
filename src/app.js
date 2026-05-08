@@ -4,12 +4,13 @@ import authRoutes from "./routes/auth.routes.js";
 import BrandRouter from "./routes/Brand.route.js";
 import userRouter from "./routes/user.route.js";
 import cartRouter from "./routes/Cart.route.js";
+import cors from "cors";
 
 
 const app = express();
 
 app.use(express.json());
-
+app.use(cors());
 app.use('/api/products', productRouter);
 app.use("/api/auth", authRoutes);
 app.use('/api/brands', BrandRouter);
