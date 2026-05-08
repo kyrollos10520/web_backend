@@ -249,10 +249,47 @@ const  updateProductQuantity= async (req , res)=>{
         return res.status(500).json({ message: error.message });
     }
 }
+const getOrderSummary = async (req , res)=>{
+     try {
+    const { userId } = req.params;
+    const user = await User.findById(userId)
+    if(!user) 
+        return res.status(404).json({ message: "User not found" });
 
+    const cart = await Cart.findOne({ userId });
+
+    if (!cart || cart.items.length === 0) {
+
+            return res.status(404).json({
+                message: "Cart is empty"
+            });
+    }
+    
+    let subtotal = 0;
+    let taxTotal = 0;
+
+    for (let i = 0; i < cart.items.length; i++) {
+
+        const itemTotal = cart.items[i].price * cart.items[i].quantity;
+
+        subtotal += itemTotal;
+        taxTotal += itemTotal * (cart.items[i].taxRate || 0);
+    }
+
+    let totalPrice = subtotal + taxTotal;
+
+    return res.status(200).json({subtotal , taxTotal , totalPrice})
+    }
+    catch (error) {
+        return res.status(500).json({ message: error.message });
+    }
+
+
+}
 export {
    addProductToCart,
    viewCartProduct,
    removeProductFromCart,
-   updateProductQuantity
+   updateProductQuantity,
+   getOrderSummary
 };
