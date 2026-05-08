@@ -25,6 +25,13 @@ const userSchema = mongoose.Schema(
     profilePicture: {
         url: String,
         public_id: String
+    } ,
+
+    userRole : {
+        type : String , 
+        required: true ,
+        default : "User" ,
+        enum: ["User", "Admin"]
     }
 },
 { 
