@@ -7,19 +7,14 @@ const addProductToCart = async (req , res) =>{
     try 
     {
         
-        const { userId ,productId , quantity} = req.body;
-
+        const {productId , quantity} = req.body;
+        const userId = req.user.id;
         // Validation
         if (!quantity || quantity < 1) {
             return res.status(400).json({
                 message: "Quantity must be greater than 0"
             });
         }
-
-        // User exists 
-        const user = await User.findById(userId)
-        if(!user) 
-            return res.status(404).json({ message: "User not found" });
 
         // Product exists
         const product = await Product.findById(productId);
@@ -113,11 +108,7 @@ const addProductToCart = async (req , res) =>{
 const viewCartProduct = async (req , res)=>{
     try {
 
-        const { userId } = req.params;
-
-        const user = await User.findById(userId)
-        if(!user) 
-            return res.status(404).json({ message: "User not found" });
+        const userId = req.user.id;
 
         let cart = await Cart.findOne({ userId });
     
@@ -146,11 +137,9 @@ const removeProductFromCart = async (req , res)=>{
 
     try {
 
-        const { userId , productId } = req.params;
+        const { productId } = req.params;
+        const userId = req.user.id;
 
-        const user = await User.findById(userId)
-        if(!user) 
-            return res.status(404).json({ message: "User not found" });
 
         let cart = await Cart.findOne({ userId });
         if (!cart) 
@@ -185,7 +174,8 @@ const  updateProductQuantity= async (req , res)=>{
 
     try {
 
-        const { userId , productId , quantity } = req.body;
+        const {productId , quantity } = req.body;
+        const userId = req.user.id;
 
          if (!quantity || quantity < 1) {
             return res.status(400).json({
@@ -193,10 +183,7 @@ const  updateProductQuantity= async (req , res)=>{
             });
           }
 
-        const user = await User.findById(userId)
-        if(!user) 
-            return res.status(404).json({ message: "User not found" });
-        
+
         const product = await Product.findById(productId);
 
         if (!product)
@@ -249,43 +236,51 @@ const  updateProductQuantity= async (req , res)=>{
         return res.status(500).json({ message: error.message });
     }
 }
-const getOrderSummary = async (req , res)=>{
-     try {
-    const { userId } = req.params;
-    const user = await User.findById(userId)
-    if(!user) 
-        return res.status(404).json({ message: "User not found" });
+const getOrderSummary = async (req, res) => {
 
-    const cart = await Cart.findOne({ userId });
+    try {
 
-    if (!cart || cart.items.length === 0) {
+        const userId = req.user.id;
 
+        const cart = await Cart.findOne({ userId });
+
+        if (!cart || cart.items.length === 0) {
             return res.status(404).json({
                 message: "Cart is empty"
             });
+        }
+
+        let subtotal = 0;
+        let taxTotal = 0;
+
+        for (const item of cart.items) {
+
+            const itemTotal = item.price * item.quantity;
+
+            subtotal += itemTotal;
+
+            taxTotal += itemTotal * item.taxRate;
+        }
+
+        const shipping = subtotal > 1000 ? 0 : 50;
+
+        const totalPrice = subtotal + taxTotal + shipping;
+
+        return res.status(200).json({
+            subtotal,
+            taxTotal,
+            shipping,
+            totalPrice
+        });
+
+    } catch (error) {
+
+        return res.status(500).json({
+            message: error.message
+        });
     }
-    
-    let subtotal = 0;
-    let taxTotal = 0;
+};
 
-    for (let i = 0; i < cart.items.length; i++) {
-
-        const itemTotal = cart.items[i].price * cart.items[i].quantity;
-
-        subtotal += itemTotal;
-        taxTotal += itemTotal * (cart.items[i].taxRate || 0);
-    }
-
-    let totalPrice = subtotal + taxTotal;
-
-    return res.status(200).json({subtotal , taxTotal , totalPrice})
-    }
-    catch (error) {
-        return res.status(500).json({ message: error.message });
-    }
-
-
-}
 export {
    addProductToCart,
    viewCartProduct,
