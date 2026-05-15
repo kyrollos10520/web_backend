@@ -37,43 +37,46 @@ const getProducts = async (req, res) => {
 const createProduct = async (req, res) => {
     try {
         const { price, taxRate } = req.body;
-        const estimatedTax = price * (taxRate || 0.1); 
+        const estimatedTax = price * (taxRate || 0.1);
 
-        const product = await Product.create({
+        const productData = {
             ...req.body,
-            estimatedTax
-        });
+            estimatedTax,
+        };
 
-        res.status(201).json(product);
+        // If an image was uploaded, attach it
+        if (req.file) {
+            productData.images = [{ url: `/uploads/${req.file.filename}` }];
+        }
+
+        const product = await Product.create(productData);
+        res.status(201).json({ data: product });
     } catch (error) {
         res.status(400).json({ message: "Data validation failed", error: error.message });
     }
 };
 
-
-// Update product information & Inventory Optimization
 const updateProduct = async (req, res) => {
     try {
-        const product = await Product.findByIdAndUpdate(req.params.id, req.body, {
+        const updateData = { ...req.body };
+
+        if (req.file) {
+            updateData.images = [{ url: `/uploads/${req.file.filename}` }];
+        }
+
+        const product = await Product.findByIdAndUpdate(req.params.id, updateData, {
             new: true,
             runValidators: true
         });
 
-        if (!product) 
+        if (!product)
             return res.status(404).json({ message: "Product not found" });
 
-        
-        if (product.inventory.stockQuantity <= product.inventory.lowStockThreshold) {
-            console.log(`ALERT: Product ${product.name} is low on stock!`);
-            // Here you would trigger the "System Notification"
-        }
-
-        res.status(200).json(product);
+        res.status(200).json({ data: product });
     } catch (error) {
         res.status(400).json({ message: error.message });
     }
 };
-
 
 const deleteProduct = async (req, res) => {
     try {
