@@ -6,19 +6,18 @@ import {
     updateProductQuantity,
     getOrderSummary
 } from "../controllers/Cart.controller.js";
+
 import { authorize } from "../middleware/authorize.js";
+import { allowTo } from "../middleware/allowTo.js";
+
 
 const router = express.Router();
-router.use((req, res, next) => {
-    console.log('Cart route hit:', req.method, req.path);
-    next();
-});
-router.use(authorize);
 
-router.get("/summary", getOrderSummary);  // ← must be before "/"
-router.get("/", viewCartProduct);
-router.post("/", addProductToCart);
-router.put("/", updateProductQuantity);
-router.delete("/:productId", removeProductFromCart);
+
+router.route('/').post(authorize,allowTo("user"),addProductToCart);
+router.route('/').get(authorize,allowTo("user"),viewCartProduct);
+router.route('/:productId').delete(authorize,allowTo("user"),removeProductFromCart);
+router.route('/:productId').put(authorize,allowTo("user"),updateProductQuantity);
+router.route("/summary").get(authorize,allowTo("user"),getOrderSummary);
 
 export default router;
