@@ -1,6 +1,7 @@
 import { Product } from "../models/Product.model.js"
-import { Order } from "../models/Order.model.js" // ← was missing
-import { User } from "../models/user.model.js";
+import { Order } from "../models/Order.model.js"
+import { User } from "../models/user.model.js"
+
 // View product list & Search/Filter by Category
 const getProducts = async (req, res) => {
     try {
@@ -96,8 +97,12 @@ const getInventoryAlerts = async (req, res) => {
 };
 
 const getAllProducts = async (req, res) => {
-    const products = await Product.find({ isActive: true });
-    res.json(products);
+    try {
+        const products = await Product.find({ isActive: true });
+        res.json(products);
+    } catch (error) {
+        res.status(500).json({ message: error.message });
+    }
 };
 
 const getProductById = async (req, res) => {
@@ -116,23 +121,31 @@ const getProductById = async (req, res) => {
 };
 
 const searchProducts = async (req, res) => {
-    const { name } = req.query;
-    const products = await Product.find({
-        isActive: true,
-        name: { $regex: name, $options: "i" }
-    });
-    res.json(products);
+    try {
+        const { name } = req.query;
+        const products = await Product.find({
+            isActive: true,
+            name: { $regex: name, $options: "i" }
+        });
+        res.json(products);
+    } catch (error) {
+        res.status(500).json({ message: error.message });
+    }
 };
 
 const filterProducts = async (req, res) => {
-    const { category } = req.query;
-    const products = await Product.find({ isActive: true, category });
-    res.json(products);
+    try {
+        const { category } = req.query;
+        const products = await Product.find({ isActive: true, category });
+        res.json(products);
+    } catch (error) {
+        res.status(500).json({ message: error.message });
+    }
 };
 
 const addReview = async (req, res) => {
     try {
-        const userId = req.user.id; // ← from token
+        const userId = req.user.id;
         const { rating, comment } = req.body;
 
         if (!rating || rating < 1 || rating > 5) {
@@ -160,9 +173,8 @@ const addReview = async (req, res) => {
             return res.status(400).json({ message: "You have already reviewed this product" });
         }
 
-        product.reviews.push({ user: userId, rating, comment });
+        product.reviews.push({ user: userId, rating: Number(rating), comment });
 
-        // Update aggregate rating
         product.ratings.count = product.reviews.length;
         product.ratings.average =
             product.reviews.reduce((sum, r) => sum + r.rating, 0) / product.reviews.length;
