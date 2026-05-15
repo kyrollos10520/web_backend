@@ -1,5 +1,4 @@
 import express from "express";
-
 import {
     addProductToCart,
     viewCartProduct,
@@ -7,14 +6,19 @@ import {
     updateProductQuantity,
     getOrderSummary
 } from "../controllers/Cart.controller.js";
+import { authorize } from "../middleware/authorize.js";
 
 const router = express.Router();
+router.use((req, res, next) => {
+    console.log('Cart route hit:', req.method, req.path);
+    next();
+});
+router.use(authorize);
 
-router.route("/summary/:userId").get(getOrderSummary);
-router.route('/').post(addProductToCart);
-router.route('/:userId').get(viewCartProduct);
-router.route('/:userId/:productId').delete(removeProductFromCart);
-router.route('/').put(updateProductQuantity);
-
+router.get("/summary", getOrderSummary);  // ← must be before "/"
+router.get("/", viewCartProduct);
+router.post("/", addProductToCart);
+router.put("/", updateProductQuantity);
+router.delete("/:productId", removeProductFromCart);
 
 export default router;
