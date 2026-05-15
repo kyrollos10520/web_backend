@@ -4,8 +4,7 @@ import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken"
 
 export const register = async (req, res) => {
-  const { name, email, password, confirm } = req.body;
-
+const { name, email, password, confirm, userRole } = req.body;
   if (password !== confirm) {
     return res.status(400).json({ message: "Passwords do not match" });
   }
@@ -15,7 +14,7 @@ export const register = async (req, res) => {
     return res.status(400).json({ message: "Email already exists" });
   }
 
-  const user = new User({ name, email, password , userRole : "user"});
+  const user = new User({ name, email, password , userRole });
   await user.save();
 
   res.status(201).json({
