@@ -15,7 +15,7 @@ export const register = async (req, res) => {
     return res.status(400).json({ message: "Email already exists" });
   }
 
-  const user = new User({ name, email, password });
+  const user = new User({ name, email, password , userRole : "user"});
   await user.save();
 
   res.status(201).json({
@@ -24,6 +24,7 @@ export const register = async (req, res) => {
       id: user._id,
       name: user.name,
       email: user.email,
+      userRole : user.userRole , 
       createdAt: user.createdAt
     }
   });
