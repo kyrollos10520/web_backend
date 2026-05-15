@@ -162,15 +162,15 @@ router.route('/').get(authorize, getBrands);
 
 
 // Endpoint: POST /api/brands
-router.route('/').post(authorize, allowTo('admin'), createBrand); 
+router.route('/').post(authorize, allowTo('Admin'), createBrand); 
 
 
 // Endpoint: PATCH /api/brands/:id
-router.route('/:id').patch(authorize, allowTo('admin'), updateBrand);
+router.route('/:id').patch(authorize, allowTo('Admin'), updateBrand);
 
 
 // Endpoint: DELETE /api/brands/:id
-router.route('/:id').delete(authorize, allowTo('admin'), deleteBrand);
+router.route('/:id').delete(authorize, allowTo('Admin'), deleteBrand);
 
 
 export default router;

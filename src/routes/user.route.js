@@ -94,7 +94,7 @@ const router = Router();
  *         description: Profile updated successfully
  */
 
-router.route('/').get(authorize, allowTo('admin'), getAllUsers);
+router.route('/').get(authorize, allowTo('Admin'), getAllUsers);
 router.route('/:id').get(authorize, getUserById); 
 router.route('/:id').get(authorize, getUserById).patch(authorize, updateUser);
 export default router;
