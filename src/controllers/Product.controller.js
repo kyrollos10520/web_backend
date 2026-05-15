@@ -1,26 +1,16 @@
-import {Product} from "../models/Product.model.js"
-
-
-
+import { Product } from "../models/Product.model.js"
+import { Order } from "../models/Order.model.js" // ← was missing
+import { User } from "../models/user.model.js";
 // View product list & Search/Filter by Category
 const getProducts = async (req, res) => {
     try {
         const { search, category, sort } = req.query;
         let query = { isActive: true };
 
-        
-        if (search) {
-            query.name = { $regex: search, $options: 'i' };
-        }
-
-        
-        if (category) {
-            query.category = category;
-        }
+        if (search) query.name = { $regex: search, $options: 'i' };
+        if (category) query.category = category;
 
         let products = Product.find(query);
-
-        
         if (sort) {
             const sortBy = sort.split(',').join(' ');
             products = products.sort(sortBy);
@@ -33,18 +23,13 @@ const getProducts = async (req, res) => {
     }
 };
 
-
 const createProduct = async (req, res) => {
     try {
         const { price, taxRate } = req.body;
         const estimatedTax = price * (taxRate || 0.1);
 
-        const productData = {
-            ...req.body,
-            estimatedTax,
-        };
+        const productData = { ...req.body, estimatedTax };
 
-        // If an image was uploaded, attach it
         if (req.file) {
             productData.images = [{ url: `/uploads/${req.file.filename}` }];
         }
@@ -72,6 +57,10 @@ const updateProduct = async (req, res) => {
         if (!product)
             return res.status(404).json({ message: "Product not found" });
 
+        if (product.inventory.stockQuantity <= product.inventory.lowStockThreshold) {
+            console.log(`ALERT: Product ${product.name} is low on stock!`);
+        }
+
         res.status(200).json({ data: product });
     } catch (error) {
         res.status(400).json({ message: error.message });
@@ -80,26 +69,20 @@ const updateProduct = async (req, res) => {
 
 const deleteProduct = async (req, res) => {
     try {
-    
         const product = await Product.findByIdAndUpdate(
-            req.params.id, 
-            { isActive: false }, 
+            req.params.id,
+            { isActive: false },
             { new: true }
         );
 
-        if (!product) {
+        if (!product)
             return res.status(404).json({ message: "Product not found" });
-        }
 
-        res.status(200).json({ 
-            message: "Product successfully archived", 
-            data: product 
-        });
+        res.status(200).json({ message: "Product successfully archived", data: product });
     } catch (error) {
         res.status(500).json({ message: error.message });
     }
 };
-
 
 const getInventoryAlerts = async (req, res) => {
     try {
@@ -112,74 +95,87 @@ const getInventoryAlerts = async (req, res) => {
     }
 };
 
-
 const getAllProducts = async (req, res) => {
-  const products = await Product.find({ isActive: true });
-  res.json(products);
+    const products = await Product.find({ isActive: true });
+    res.json(products);
 };
-
 
 const getProductById = async (req, res) => {
-  const product = await Product.findById(req.params.id)
-    .populate("reviews.user", "name");
+    try {
+        const product = await Product.findById(req.params.id)
+            .populate("reviews.user", "name");
 
-  res.json(product);
+        if (!product) {
+            return res.status(404).json({ message: "Product not found" });
+        }
+
+        res.json(product);
+    } catch (error) {
+        res.status(500).json({ message: error.message });
+    }
 };
-
 
 const searchProducts = async (req, res) => {
-  const { name } = req.query;
-
-  const products = await Product.find({
-    name: { $regex: name, $options: "i" }
-  });
-
-  res.json(products);
+    const { name } = req.query;
+    const products = await Product.find({
+        isActive: true,
+        name: { $regex: name, $options: "i" }
+    });
+    res.json(products);
 };
-
 
 const filterProducts = async (req, res) => {
-  const { category } = req.query;
-
-  const products = await Product.find({ category });
-
-  res.json(products);
+    const { category } = req.query;
+    const products = await Product.find({ isActive: true, category });
+    res.json(products);
 };
-
-
 
 const addReview = async (req, res) => {
-  const { rating, comment, userId } = req.body;
-  // check purchase
-  const orders = await Order.find({
-    user: userId,
-    "items.product": req.params.id
-  });
+    try {
+        const userId = req.user.id; // ← from token
+        const { rating, comment } = req.body;
 
-  if (orders.length === 0) {
-    return res.json({ msg: "You must buy product first" });
-  }
+        if (!rating || rating < 1 || rating > 5) {
+            return res.status(400).json({ message: "Rating must be between 1 and 5" });
+        }
 
-  const product = await Product.findById(req.params.id);
+        // Check user purchased this product
+        const orders = await Order.find({
+            userId,
+            "items.productId": req.params.id
+        });
 
-  const review = {
-    user: userId,
-    rating,
-    comment
-  };
+        if (orders.length === 0) {
+            return res.status(403).json({ message: "You must purchase this product before reviewing it" });
+        }
 
-  product.reviews.push(review);
+        const product = await Product.findById(req.params.id);
+        if (!product) return res.status(404).json({ message: "Product not found" });
 
-  // update rating
-  product.ratings.count = product.reviews.length;
-  product.ratings.average =
-    product.reviews.reduce((sum, r) => sum + r.rating, 0) /
-    product.reviews.length;
+        // Check if already reviewed
+        const alreadyReviewed = product.reviews.find(
+            r => r.user.toString() === userId
+        );
+        if (alreadyReviewed) {
+            return res.status(400).json({ message: "You have already reviewed this product" });
+        }
 
-  await product.save();
+        product.reviews.push({ user: userId, rating, comment });
 
-  res.json(product);
+        // Update aggregate rating
+        product.ratings.count = product.reviews.length;
+        product.ratings.average =
+            product.reviews.reduce((sum, r) => sum + r.rating, 0) / product.reviews.length;
+
+        await product.save();
+        await product.populate("reviews.user", "name");
+
+        res.status(201).json({ message: "Review added successfully", product });
+    } catch (error) {
+        res.status(500).json({ message: error.message });
+    }
 };
+
 export {
     getProducts,
     createProduct,
