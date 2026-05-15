@@ -1,4 +1,5 @@
 import {Product} from "../models/Product.model.js"
+import { Order } from '../models/Order.model.js';
 
 
 
@@ -149,36 +150,50 @@ const filterProducts = async (req, res) => {
 
 
 const addReview = async (req, res) => {
-  const { rating, comment, userId } = req.body;
-  // check purchase
-  const orders = await Order.find({
-    user: userId,
-    "items.product": req.params.id
-  });
+  try {
+    const userId = req.user.id;
+    const { rating, comment } = req.body;
+    
+    const orders = await Order.find({
+      userId: userId,
+      "items.productId": req.params.id
+    });
 
-  if (orders.length === 0) {
-    return res.json({ msg: "You must buy product first" });
+    if (orders.length === 0) {
+      return res.status(400).json({ msg: "You must buy product first" });
+    }
+
+    const product = await Product.findById(req.params.id);
+    
+    if (!product) {
+      return res.status(404).json({ msg: "Product not found" });
+    }
+
+    const alreadyReviewed = product.reviews.find(
+      review => review.user.toString() === userId
+    );
+    
+    if (alreadyReviewed) {
+      return res.status(400).json({ msg: "Product already reviewed" });
+    }
+
+    const review = {
+      user: userId,
+      rating: Number(rating),
+      comment
+    };
+
+    product.reviews.push(review);
+    product.ratings.count = product.reviews.length;
+    product.ratings.average = 
+      product.reviews.reduce((sum, r) => sum + r.rating, 0) / 
+      product.reviews.length;
+
+    await product.save();
+    res.status(201).json(product);
+  } catch (error) {
+    return res.status(500).json({ message: error.message });
   }
-
-  const product = await Product.findById(req.params.id);
-
-  const review = {
-    user: userId,
-    rating,
-    comment
-  };
-
-  product.reviews.push(review);
-
-  // update rating
-  product.ratings.count = product.reviews.length;
-  product.ratings.average =
-    product.reviews.reduce((sum, r) => sum + r.rating, 0) /
-    product.reviews.length;
-
-  await product.save();
-
-  res.json(product);
 };
 export {
     getProducts,
