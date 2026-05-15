@@ -11,10 +11,14 @@ import cartRouter from "./routes/Cart.route.js";
 import orderRouter from "./routes/Order.routes.js";
 import dashboardRouter from "./routes/Dashboard.route.js";
 
+import { setupSwagger } from "./config/swagger.js";
+
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 const app = express();
+
+setupSwagger(app);
 
 app.use(cors());
 app.use(express.json());
