@@ -1,6 +1,6 @@
-import {Router} from "express";
-
-import { 
+import { Router } from 'express';
+import { upload } from '../middleware/upload.js';
+import {
     getProducts,
     createProduct,
     updateProduct,
@@ -12,42 +12,26 @@ import {
     filterProducts,
     addReview
 } from '../controllers/Product.controller.js';
-
+import { authorize } from "../middleware/authorize.js";
+import { allowTo } from "../middleware/allowTo.js";
 const router = Router();
 
-// Endpoint: GET /api/products/sort
-router.route('/sort').get(getProducts);
-
-
-// Endpoint: POST /api/products
-router.route('/').post(createProduct);
-
-
-// Endpoint: PATCH /api/products/:id
-router.route('/:id').patch(updateProduct);
-
-// Endpoint: DELETE /api/products/:id
-router.route('/:id').delete(deleteProduct);
-
-
-
-// Endpoint: GET /api/products/inventory/alerts
-router.route('/inventory/alerts').get(getInventoryAlerts);
-
-// Endpoint: GET /api/products/
+// Static routes first
+router.get("/sort", getProducts);
+router.get("/inventory/alerts", getInventoryAlerts);
+router.get("/search", searchProducts);
+router.get("/filter", filterProducts);
 router.get("/", getAllProducts);
 
-// Endpoint: GET /api/products/search
-router.get("/search", searchProducts);
+// router.post("/", upload.single('image'), createProduct);
 
-// Endpoint: GET /api/products/filter
-router.get("/filter", filterProducts);
-
-
-// Endpoint: GET /api/products/:id
+// Dynamic routes last
 router.get("/:id", getProductById);
-
-// Endpoint: POST /api/products/:id/review
+// router.patch("/:id", upload.single('image'), updateProduct);
+// router.delete("/:id", deleteProduct);
 router.post("/:id/review", addReview);
+router.post("/", authorize, allowTo('Admin'), upload.single('image'), createProduct);
+router.patch("/:id", authorize, allowTo('Admin'), upload.single('image'), updateProduct);
+router.delete("/:id", authorize, allowTo('Admin'), deleteProduct);
 
-export default router;
+export default router; // ← this was missing
