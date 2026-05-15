@@ -174,10 +174,10 @@ const router = express.Router();
  *         description: Item not found in cart
  */
 
-router.route('/').post(authorize,allowTo("user"),addProductToCart);
-router.route('/').get(authorize,allowTo("user"),viewCartProduct);
-router.route('/:productId').delete(authorize,allowTo("user"),removeProductFromCart);
-router.route('/:productId').put(authorize,allowTo("user"),updateProductQuantity);
-router.route("/summary").get(authorize,allowTo("user"),getOrderSummary);
+router.route('/').post(authorize,allowTo("User"),addProductToCart);
+router.route('/').get(authorize,allowTo("User"),viewCartProduct);
+router.route('/:productId').delete(authorize,allowTo("User"),removeProductFromCart);
+router.route('/:productId').put(authorize,allowTo("User"),updateProductQuantity);
+router.route("/summary").get(authorize,allowTo("User"),getOrderSummary);
 
 export default router;
