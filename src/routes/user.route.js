@@ -1,10 +1,16 @@
-// user.route.js
 import { Router } from "express";
-import { getAllUsers, getUserById , updateUser} from "../controllers/user.controller.js";
+import { getAllUsers, getUserById, updateUser } from "../controllers/user.controller.js";
 import { authorize } from "../middleware/authorize.js";
 import { allowTo } from "../middleware/allowTo.js";
+import { upload } from "../middleware/upload.js";
 
 const router = Router();
+
+
+router.get("/", authorize, allowTo("admin"), getAllUsers);
+router.get("/:id", authorize, getUserById);
+router.patch("/:id", authorize, upload.single("profilePicture"), updateUser);
+
 
 /**
  * @swagger
@@ -94,7 +100,5 @@ const router = Router();
  *         description: Profile updated successfully
  */
 
-router.route('/').get(authorize, allowTo('Admin'), getAllUsers);
-router.route('/:id').get(authorize, getUserById); 
-router.route('/:id').get(authorize, getUserById).patch(authorize, updateUser);
+
 export default router;

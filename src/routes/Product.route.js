@@ -1,5 +1,7 @@
 import { Router } from 'express';
 import { upload } from '../middleware/upload.js';
+import { authorize } from '../middleware/authorize.js';
+import { allowTo } from '../middleware/allowTo.js';
 import {
     getProducts,
     createProduct,
@@ -12,8 +14,7 @@ import {
     filterProducts,
     addReview
 } from '../controllers/Product.controller.js';
-import { authorize } from "../middleware/authorize.js";
-import { allowTo } from "../middleware/allowTo.js";
+
 const router = Router();
 
 
@@ -210,18 +211,18 @@ const router = Router();
  */
 
 router.get("/sort", getProducts);
-router.get("/inventory/alerts", getInventoryAlerts);
+router.get("/inventory/alerts", authorize, allowTo("admin"), getInventoryAlerts);
 router.get("/search", searchProducts);
 router.get("/filter", filterProducts);
 router.get("/", getAllProducts);
 
+router.post("/", authorize, allowTo("admin"), upload.single('image'), createProduct);
 
 
 
 router.get("/:id", getProductById);
-router.post("/:id/review",authorize,allowTo('User') ,addReview);
-router.post("/", authorize, allowTo('Admin'), upload.single('image'), createProduct);
-router.patch("/:id", authorize, allowTo('Admin'), upload.single('image'), updateProduct);
-router.delete("/:id", authorize, allowTo('Admin'), deleteProduct);
+router.patch("/:id", authorize, allowTo("admin"), upload.single('image'), updateProduct);
+router.delete("/:id", authorize, allowTo("admin"), deleteProduct);
+router.post("/:id/review", authorize, addReview); // any logged-in user who purchased
 
 export default router;
