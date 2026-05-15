@@ -10,7 +10,7 @@ import { allowTo } from "../middleware/allowTo.js";
 
 const router = express.Router();
 
-router.route("/checkout").post(authorize,allowTo("user"),Checkout);
+router.route("/checkout").post(authorize,allowTo("User"),Checkout);
 
 export default router;
 
