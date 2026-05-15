@@ -1,7 +1,9 @@
 import express from "express";
 
 import {
-    Checkout
+    Checkout,
+    getUserOrders,
+    trackOrderStatus
 } from "../controllers/Order.controller.js";
 
 import { authorize } from "../middleware/authorize.js";
@@ -12,6 +14,9 @@ const router = express.Router();
 
 router.route("/checkout").post(authorize,allowTo("User"),Checkout);
 
+router.route("/history").get(authorize, allowTo("User"), getUserOrders);
+
+router.route("/:id/status").get(authorize, allowTo("User"), trackOrderStatus);
 /**
  * @swagger
  * components:
@@ -84,6 +89,42 @@ router.route("/checkout").post(authorize,allowTo("User"),Checkout);
  *         description: Order created successfully
  *       400:
  *         description: Cart is empty or stock is insufficient
+ */
+
+/**
+ * @swagger
+ * /orders/history:
+ *   get:
+ *     summary: View user order history
+ *     tags: [Orders]
+ *     security:
+ *       - bearerAuth: []
+ *     responses:
+ *       200:
+ *         description: Orders retrieved successfully
+ */
+
+
+/**
+ * @swagger
+ * /orders/{id}/status:
+ *   get:
+ *     summary: Track order status
+ *     tags: [Orders]
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *         description: Order ID
+ *     responses:
+ *       200:
+ *         description: Order status retrieved successfully
+ *       404:
+ *         description: Order not found
  */
 
 
