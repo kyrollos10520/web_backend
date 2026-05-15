@@ -10,7 +10,6 @@ import {
 import { authorize } from "../middleware/authorize.js";
 import { allowTo } from "../middleware/allowTo.js";
 
-
 const router = express.Router();
 
 /**
@@ -39,7 +38,7 @@ const router = express.Router();
  *           type: number
  *           default: 0
  *           description: The applicable tax rate for this specific item
- * 
+ *
  *     Cart:
  *       type: object
  *       required:
@@ -61,7 +60,6 @@ const router = express.Router();
  *           type: string
  *           format: date-time
  */
-
 
 /**
  * @swagger
@@ -120,7 +118,6 @@ const router = express.Router();
  *         description: Calculation summary based on cart items
  */
 
-
 /**
  * @swagger
  * /api/carts/{productId}:
@@ -154,7 +151,6 @@ const router = express.Router();
  *         description: Insufficient stock or invalid quantity
  *       404:
  *         description: Cart or Product not found
- *
  *   delete:
  *     summary: Remove a product from the cart
  *     tags: [Cart]
@@ -174,10 +170,11 @@ const router = express.Router();
  *         description: Item not found in cart
  */
 
-router.route('/').post(authorize,allowTo("User"),addProductToCart);
-router.route('/').get(authorize,allowTo("User"),viewCartProduct);
-router.route('/:productId').delete(authorize,allowTo("User"),removeProductFromCart);
-router.route('/:productId').put(authorize,allowTo("User"),updateProductQuantity);
-router.route("/summary").get(authorize,allowTo("User"),getOrderSummary);
+// lowercase roles to match user.model.js enum: "user" | "admin"
+router.route('/').post(authorize, allowTo("user", "admin"), addProductToCart);
+router.route('/').get(authorize, allowTo("user", "admin"), viewCartProduct);
+router.route('/:productId').delete(authorize, allowTo("user", "admin"), removeProductFromCart);
+router.route('/:productId').put(authorize, allowTo("user", "admin"), updateProductQuantity);
+router.route("/summary").get(authorize, allowTo("user", "admin"), getOrderSummary);
 
 export default router;

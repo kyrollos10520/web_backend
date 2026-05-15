@@ -4,9 +4,9 @@ import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken"
 
 export const register = async (req, res) => {
-  const { name, email, password, confirm } = req.body;
+  const { name, email, password, confirmPassword } = req.body;
 
-  if (password !== confirm) {
+  if (password !== confirmPassword) {
     return res.status(400).json({ message: "Passwords do not match" });
   }
 
