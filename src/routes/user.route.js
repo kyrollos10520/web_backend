@@ -6,7 +6,7 @@ import { allowTo } from "../middleware/allowTo.js";
 
 const router = Router();
 
-router.route('/').get(authorize, allowTo('Admin'), getAllUsers);  // admin only
-router.route('/:id').get(authorize, getUserById);                 // logged in users
+router.route('/').get(authorize, allowTo('admin'), getAllUsers);
+router.route('/:id').get(authorize, getUserById); 
 router.route('/:id').get(authorize, getUserById).patch(authorize, updateUser);
 export default router;

@@ -1,4 +1,8 @@
 import { Router } from "express";
+
+import { authorize } from "../middleware/authorize.js";
+import { allowTo } from "../middleware/allowTo.js";
+
 import {
     getBrands,
     createBrand,
@@ -8,20 +12,20 @@ import {
 
 const router = Router();
 
-// Endpoint: GET /api/brands (User)
-router.route('/').get(getBrands);
+// Endpoint: GET /api/brands
+router.route('/').get(authorize, getBrands);
 
 
-// Endpoint: POST /api/brands (Admin)
-router.route('/').post(createBrand); 
+// Endpoint: POST /api/brands
+router.route('/').post(authorize, allowTo('admin'), createBrand); 
 
 
-// Endpoint: PATCH /api/brands/:id (Admin only)
-router.route('/:id').patch(updateBrand);
+// Endpoint: PATCH /api/brands/:id
+router.route('/:id').patch(authorize, allowTo('admin'), updateBrand);
 
 
-// Endpoint: DELETE /api/brands/:id (Admin only)
-router.route('/:id').delete(deleteBrand);
+// Endpoint: DELETE /api/brands/:id
+router.route('/:id').delete(authorize, allowTo('admin'), deleteBrand);
 
 
 export default router;
