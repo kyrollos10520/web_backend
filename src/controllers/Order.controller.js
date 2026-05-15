@@ -126,5 +126,37 @@ const Checkout = async (req, res) => {
         });
     }
 };
+// ✔ View order history
+const getUserOrders = async (req, res) => {
 
-export { Checkout };
+    const userId = req.user.id;
+
+    const orders = await Order.find({ userId });
+
+    res.json(orders);
+};
+
+
+// ✔ Track order status
+const trackOrderStatus = async (req, res) => {
+
+    const order = await Order.findById(req.params.id);
+
+    if (!order) {
+
+        return res.status(404).json({
+            message: "Order not found"
+        });
+    }
+
+    res.json({
+
+        orderStatus: order.orderStatus
+    });
+};
+
+export {
+    Checkout,
+    getUserOrders,
+    trackOrderStatus
+};
