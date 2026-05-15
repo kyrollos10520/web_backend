@@ -1,5 +1,4 @@
 import express from "express";
-
 import {
     addProductToCart,
     viewCartProduct,
@@ -20,6 +19,5 @@ router.route('/').get(authorize,allowTo("user"),viewCartProduct);
 router.route('/:productId').delete(authorize,allowTo("user"),removeProductFromCart);
 router.route('/:productId').put(authorize,allowTo("user"),updateProductQuantity);
 router.route("/summary").get(authorize,allowTo("user"),getOrderSummary);
-
 
 export default router;
