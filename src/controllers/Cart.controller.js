@@ -2,13 +2,16 @@ import { Cart } from '../models/Cart.model.js';
 import { Product } from '../models/Product.model.js';
 import { User } from '../models/user.model.js';
 
+
 const addProductToCart = async (req, res) => {
     try {
-        const userId = req.user.id; // ← from token via authorize middleware
+        const userId = req.user.id;
         const { productId, quantity } = req.body;
 
         if (!quantity || quantity < 1) {
-            return res.status(400).json({ message: "Quantity must be greater than 0" });
+            return res.status(400).json({
+                message: "Quantity must be greater than 0"
+            });
         }
 
         const product = await Product.findById(productId);
@@ -28,7 +31,7 @@ const addProductToCart = async (req, res) => {
 
                 if (newQuantity > product.inventory.stockQuantity) {
                     return res.status(400).json({
-                        message: `Sorry, only ${product.inventory.stockQuantity} items left in stock`
+                        message: `Only ${product.inventory.stockQuantity} items left in stock`
                     });
                 }
 
@@ -38,30 +41,47 @@ const addProductToCart = async (req, res) => {
             } else {
                 if (quantity > product.inventory.stockQuantity) {
                     return res.status(400).json({
-                        message: `Sorry, only ${product.inventory.stockQuantity} items left in stock`
+                        message: `Only ${product.inventory.stockQuantity} items left in stock`
                     });
                 }
 
-                cart.items.push({ productId, price: curPrice, quantity, taxRate: curTaxRate });
+                cart.items.push({
+                    productId,
+                    price: curPrice,
+                    quantity,
+                    taxRate: curTaxRate || 0
+                });
             }
 
             await cart.save();
         } else {
             if (quantity > product.inventory.stockQuantity) {
                 return res.status(400).json({
-                    message: `Sorry, only ${product.inventory.stockQuantity} items left in stock`
+                    message: `Only ${product.inventory.stockQuantity} items left in stock`
                 });
             }
 
             cart = await Cart.create({
                 userId,
-                items: [{ productId, price: curPrice, quantity, taxRate: curTaxRate }]
+                items: [{
+                    productId,
+                    price: curPrice,
+                    quantity,
+                    taxRate: curTaxRate || 0
+                }]
             });
         }
 
-        await cart.populate({ path: "items.productId", select: "name description images" });
+        await cart.populate({
+            path: "items.productId",
+            select: "name description images"
+        });
 
-        return res.status(200).json({ message: "Product added to cart successfully", cart });
+        return res.status(200).json({
+            message: "Product added to cart successfully",
+            cart
+        });
+
     } catch (error) {
         return res.status(500).json({ message: error.message });
     }
@@ -69,31 +89,40 @@ const addProductToCart = async (req, res) => {
 
 const viewCartProduct = async (req, res) => {
     try {
-        const userId = req.user.id; // ← from token
+        const userId = req.user.id;
 
         let cart = await Cart.findOne({ userId });
 
         if (!cart)
             return res.status(404).json({ message: "Cart not found" });
 
-        await cart.populate({ path: "items.productId", select: "name description images price" });
+        await cart.populate({
+            path: "items.productId",
+            select: "name description images price"
+        });
 
         return res.status(200).json({ success: true, cart });
+
     } catch (error) {
         return res.status(500).json({ message: error.message });
     }
 };
 
+// ==========================
+// REMOVE ITEM
+// ==========================
 const removeProductFromCart = async (req, res) => {
     try {
-        const userId = req.user.id; // ← from token
+        const userId = req.user.id;
         const { productId } = req.params;
 
         let cart = await Cart.findOne({ userId });
         if (!cart)
             return res.status(404).json({ message: "Cart not found" });
 
-        const itemIndex = cart.items.findIndex(i => i.productId.equals(productId));
+        const itemIndex = cart.items.findIndex(i =>
+            i.productId.equals(productId)
+        );
 
         if (itemIndex === -1)
             return res.status(404).json({ message: "Item not found in cart" });
@@ -101,21 +130,28 @@ const removeProductFromCart = async (req, res) => {
         cart.items.splice(itemIndex, 1);
         await cart.save();
 
-        await cart.populate({ path: "items.productId", select: "name description images price" });
+        await cart.populate({
+            path: "items.productId",
+            select: "name description images price"
+        });
 
         return res.status(200).json({ success: true, cart });
+
     } catch (error) {
         return res.status(500).json({ message: error.message });
     }
 };
 
+
 const updateProductQuantity = async (req, res) => {
     try {
-        const userId = req.user.id; // ← from token
+        const userId = req.user.id;
         const { productId, quantity } = req.body;
 
         if (!quantity || quantity < 1) {
-            return res.status(400).json({ message: "Quantity must be greater than 0" });
+            return res.status(400).json({
+                message: "Quantity must be greater than 0"
+            });
         }
 
         const product = await Product.findById(productId);
@@ -126,14 +162,16 @@ const updateProductQuantity = async (req, res) => {
         if (!cart)
             return res.status(404).json({ message: "Cart not found" });
 
-        const itemIndex = cart.items.findIndex(i => i.productId.equals(productId));
+        const itemIndex = cart.items.findIndex(i =>
+            i.productId.equals(productId)
+        );
 
         if (itemIndex === -1)
             return res.status(404).json({ message: "Item not found in cart" });
 
         if (quantity > product.inventory.stockQuantity) {
             return res.status(400).json({
-                message: `Sorry, only ${product.inventory.stockQuantity} items left in stock`
+                message: `Only ${product.inventory.stockQuantity} items left`
             });
         }
 
@@ -143,38 +181,54 @@ const updateProductQuantity = async (req, res) => {
 
         await cart.save();
 
-        await cart.populate({ path: "items.productId", select: "name description images price" });
+        await cart.populate({
+            path: "items.productId",
+            select: "name description images price"
+        });
 
         return res.status(200).json({ success: true, cart });
+
     } catch (error) {
         return res.status(500).json({ message: error.message });
     }
 };
 
+
 const getOrderSummary = async (req, res) => {
     try {
-        const userId = req.user.id; // ← from token
+        const userId = req.user.id;
 
         const cart = await Cart.findOne({ userId });
 
         if (!cart || cart.items.length === 0) {
-            return res.status(404).json({ message: "Cart is empty" });
+            return res.status(404).json({
+                message: "Cart is empty"
+            });
         }
 
         let subtotal = 0;
         let taxTotal = 0;
 
-        for (let i = 0; i < cart.items.length; i++) {
-            const itemTotal = cart.items[i].price * cart.items[i].quantity;
+        for (const item of cart.items) {
+            const itemTotal = item.price * item.quantity;
             subtotal += itemTotal;
-            taxTotal += itemTotal * (cart.items[i].taxRate || 0);
+            taxTotal += itemTotal * (item.taxRate || 0);
         }
 
-        const totalPrice = subtotal + taxTotal;
+        const shipping = subtotal > 1000 ? 0 : 50;
+        const totalPrice = subtotal + taxTotal + shipping;
 
-        return res.status(200).json({ subtotal, taxTotal, totalPrice });
+        return res.status(200).json({
+            subtotal,
+            taxTotal,
+            shipping,
+            totalPrice
+        });
+
     } catch (error) {
-        return res.status(500).json({ message: error.message });
+        return res.status(500).json({
+            message: error.message
+        });
     }
 };
 
