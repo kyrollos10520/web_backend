@@ -9,6 +9,7 @@ import BrandRouter from "./routes/Brand.route.js";
 import userRouter from "./routes/user.route.js";
 import cartRouter from "./routes/Cart.route.js";
 import orderRouter from "./routes/Order.routes.js";
+import category from "./routes/Category.route.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -27,5 +28,6 @@ app.use('/api/brands', BrandRouter);
 app.use('/api/users', userRouter);
 app.use('/api/carts', cartRouter);
 app.use('/api/orders', orderRouter);
+app.use('/api/categories', category);
 
 export default app;
