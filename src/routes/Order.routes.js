@@ -10,6 +10,7 @@ import { allowTo } from "../middleware/allowTo.js";
 
 const router = express.Router();
 
+router.route("/checkout").post(authorize,allowTo("User"),Checkout);
 
 /**
  * @swagger
@@ -85,7 +86,6 @@ const router = express.Router();
  *         description: Cart is empty or stock is insufficient
  */
 
-router.route("/checkout").post(authorize,allowTo("user"),Checkout);
 
 export default router;
 
