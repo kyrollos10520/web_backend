@@ -30,8 +30,8 @@ const userSchema = mongoose.Schema(
     userRole : {
         type : String , 
         required: true ,
-        default : "user" ,
-        enum: ["user", "admin"]
+        default : "User" ,
+        enum: ["User", "Admin"]
     }
 },
 { 
@@ -48,4 +48,4 @@ userSchema.pre("save", async function(next) {
 userSchema.methods.comparePassword = async function(password) {
     return await bcrypt.compare(password, this.password);
 };
-export const User = mongoose.model("User", userSchema);
+export const User = mongoose.model("user", userSchema);
