@@ -40,6 +40,6 @@ const router = Router();
  *                 latestOrders: { type: array, items: { type: object } }
  */
 
-router.route("/stats").get(authorize, allowTo("Admin"), getDashboardStats);
+router.route("/stats").get(authorize, allowTo("admin"), getDashboardStats);
 
 export default router;
