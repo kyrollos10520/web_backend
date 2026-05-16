@@ -1,22 +1,18 @@
 import express from "express";
-
 import {
     Checkout,
     getUserOrders,
-    trackOrderStatus
+    trackOrderStatus,
+    getAllOrders,
+    updateOrderStatus,
+    getMyNotifications,
+    markNotificationRead
 } from "../controllers/Order.controller.js";
-
 import { authorize } from "../middleware/authorize.js";
 import { allowTo } from "../middleware/allowTo.js";
 
-
 const router = express.Router();
 
-router.route("/checkout").post(authorize,allowTo("User"),Checkout);
-
-router.route("/history").get(authorize, allowTo("User"), getUserOrders);
-
-router.route("/:id/status").get(authorize, allowTo("User"), trackOrderStatus);
 /**
  * @swagger
  * components:
@@ -24,9 +20,7 @@ router.route("/:id/status").get(authorize, allowTo("User"), trackOrderStatus);
  *     Order:
  *       type: object
  *       properties:
- *         userId:
- *           type: string
- *           description: Reference to the buyer
+ *         userId: { type: string }
  *         items:
  *           type: array
  *           items:
@@ -88,7 +82,7 @@ router.route("/:id/status").get(authorize, allowTo("User"), trackOrderStatus);
  *       201:
  *         description: Order created successfully
  *       400:
- *         description: Cart is empty or stock is insufficient
+ *         description: Cart is empty or stock insufficient
  */
 
 /**
@@ -104,6 +98,22 @@ router.route("/:id/status").get(authorize, allowTo("User"), trackOrderStatus);
  *         description: Orders retrieved successfully
  */
 
+/**
+ * @swagger
+ * /orders/notifications:
+ *   get:
+ *     summary: Get user notifications
+ *     tags: [Orders]
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: query
+ *         name: unreadOnly
+ *         schema: { type: boolean }
+ *     responses:
+ *       200:
+ *         description: Notifications retrieved
+ */
 
 /**
  * @swagger
@@ -117,17 +127,23 @@ router.route("/:id/status").get(authorize, allowTo("User"), trackOrderStatus);
  *       - in: path
  *         name: id
  *         required: true
- *         schema:
- *           type: string
- *         description: Order ID
+ *         schema: { type: string }
  *     responses:
  *       200:
- *         description: Order status retrieved successfully
+ *         description: Order status retrieved
  *       404:
  *         description: Order not found
  */
 
+// User routes
+router.post("/checkout", authorize, allowTo("user"), Checkout);
+router.get("/history", authorize, allowTo("user"), getUserOrders);
+router.get("/notifications", authorize, allowTo("user"), getMyNotifications);
+router.patch("/notifications/:id/read", authorize, allowTo("user"), markNotificationRead);
+router.get("/:id/status", authorize, allowTo("user"), trackOrderStatus);
+
+// Admin routes
+router.get("/", authorize, allowTo("admin"), getAllOrders);
+router.patch("/:id/status", authorize, allowTo("admin"), updateOrderStatus);
 
 export default router;
-
-

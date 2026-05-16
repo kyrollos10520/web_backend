@@ -15,6 +15,7 @@ import BrandRouter from "./routes/Brand.route.js";
 import userRouter from "./routes/user.route.js";
 import cartRouter from "./routes/Cart.route.js";
 import orderRouter from "./routes/Order.routes.js";
+import category from "./routes/Category.route.js";
 import dashboardRouter from "./routes/Dashboard.route.js";
 
 import { setupSwagger } from "./config/swagger.js";
@@ -39,6 +40,7 @@ app.use('/api/brands', BrandRouter);
 app.use('/api/users', userRouter);
 app.use('/api/carts', cartRouter);
 app.use('/api/orders', orderRouter);
+app.use('/api/categories', category);
 app.use('/api/dashboard', dashboardRouter);
 
 export default app;
